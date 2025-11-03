@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Ear Training Game</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="app-header">
+      <h1>Ear Training Game</h1>
+      <nav class="tabs" role="tablist" aria-label="Main modules">
+        <button class="tab-btn" data-tab="pitch" aria-selected="true">Pitch</button>
+        <button class="tab-btn" data-tab="rhythm">Rhythm</button>
+        <button class="tab-btn" data-tab="melody">Melody</button>
+        <button class="tab-btn" data-tab="admin">Admin</button>
+      </nav>
+    </header>
+
+    <main class="app-main">
+      <div id="boot-status" class="small" aria-live="polite"></div>
+      <section id="mic-permission" class="card">
+        <h2>Microphone Setup</h2>
+        <div class="mic-cols">
+          <div class="mic-col">
+            <p>Grant mic access and calibrate input level.</p>
+            <div class="mic-row">
+              <button id="btn-mic">Enable Microphone</button>
+              <label class="switch">
+                <input id="noise-gate" type="checkbox" />
+                <span>Noise gate</span>
+              </label>
+              <label class="switch">
+                <input id="glide-assist" type="checkbox" checked />
+                <span>Glide assist</span>
+              </label>
+            </div>
+            <div class="meter-row">
+              <canvas id="level-meter" width="300" height="20" aria-label="Input level meter"></canvas>
+              <span id="calib-label">Calibrate: speak/sing at normal volume</span>
+            </div>
+          </div>
+          <div class="mic-col profile">
+            <fieldset>
+              <legend>Player Profile</legend>
+              <label>Name
+                <input id="player-name" type="text" placeholder="Your name" />
+              </label>
+              <div class="small">Record your comfortable vocal range:</div>
+              <div class="rec-row" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-top:6px">
+                <button id="rec-low">Record Lowest</button>
+                <span id="low-note" class="small">Low: -</span>
+                <button id="rec-high">Record Highest</button>
+                <span id="high-note" class="small">High: -</span>
+                <button id="save-profile">Save</button>
+              </div>
+              <div id="profile-status" class="small"></div>
+            </fieldset>
+          </div>
+        </div>
+      </section>
+
+      <section id="tab-pitch" class="tab card" role="tabpanel" aria-labelledby="Pitch tab">
+        <div class="controls">
+          <label>Difficulty
+            <select id="pitch-difficulty">
+              <option value="easy">Easy</option>
+              <option value="normal" selected>Normal</option>
+              <option value="hard">Hard</option>
+            </select>
+          </label>
+          <label class="small">Pitch Sequence
+            <input id="pitch-seq" type="text" placeholder="e.g., 65 62 70 66 60" size="28" />
+          </label>
+          <input id="pitch-seq-file" type="file" accept=".txt" />
+          <button id="pitch-seq-load">Load Sequence</button>
+          <label class="small tonality-right">Tonality
+            <select id="tonality-select" title="Tonality">
+              <!-- Majors: up to 4 sharps/flats + C -->
+              <option value="C:maj" selected>C Major</option>
+              <option value="G:maj">G Major</option>
+              <option value="D:maj">D Major</option>
+              <option value="A:maj">A Major</option>
+              <option value="E:maj">E Major</option>
+              <option value="F:maj">F Major</option>
+              <option value="Bb:maj">Bb Major</option>
+              <option value="Eb:maj">Eb Major</option>
+              <option value="Ab:maj">Ab Major</option>
+              <!-- Harmonic minors: up to 4 sharps/flats + A -->
+              <option value="A:min">A minor</option>
+              <option value="E:min">E minor</option>
+              <option value="B:min">B minor</option>
+              <option value="F#:min">F# minor</option>
+              <option value="C#:min">C# minor</option>
+              <option value="D:min">D minor</option>
+              <option value="G:min">G minor</option>
+              <option value="C:min">C minor</option>
+              <option value="F:min">F minor</option>
+            </select>
+          </label>
+        </div>
+        <div id="pitch-wrap" class="canvas-wrap">
+          <canvas id="pitch-canvas" width="1400" height="700" aria-label="Flappy Pitch Canvas"></canvas>
+          <div id="pitch-readout" class="readout" aria-live="polite"></div>
+        </div>
+        <div class="scoreline">
+          <span id="pitch-score">Score: 0</span>
+          <span id="pitch-combo">Combo: 0</span>
+        </div>
+      </section>
+
+      <section id="tab-rhythm" class="tab card" hidden role="tabpanel" aria-labelledby="Rhythm tab">
+        <div class="controls">
+          <label>Tempo
+            <input id="rhythm-tempo" type="range" min="40" max="200" value="100" />
+            <span id="tempo-val">100 BPM</span>
+          </label>
+          <button id="rhythm-preview">Preview</button>
+          <button id="rhythm-practice">Practice</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="rhythm-canvas" width="900" height="300" aria-label="Rhythm Staff"></canvas>
+        </div>
+        <div class="scoreline">
+          <span id="rhythm-avg">Avg error: -</span>
+          <span id="rhythm-drift">Tempo drift: -</span>
+        </div>
+      </section>
+
+      <section id="tab-melody" class="tab card" hidden role="tabpanel" aria-labelledby="Melody tab">
+        <div class="controls">
+          <label>Exercise
+            <select id="melody-exercise"></select>
+          </label>
+          <button id="melody-start">Start</button>
+          <button id="melody-stop" disabled>Stop</button>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="melody-canvas" width="900" height="360" aria-label="Melody Piano Roll"></canvas>
+          <div id="melody-bubble" class="bubble" aria-live="polite"></div>
+        </div>
+        <div class="scoreline">
+          <span id="melody-phrase">Phrase avg: -</span>
+        </div>
+      </section>
+
+      <section id="tab-admin" class="tab card" hidden role="tabpanel" aria-labelledby="Admin tab">
+        <h2>Admin Panel</h2>
+        <div class="admin-grid">
+          <fieldset>
+            <legend>Upload MIDI</legend>
+            <input id="midi-upload" type="file" accept=".mid,.midi" />
+            <div id="midi-summary" class="small"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Tolerances</legend>
+            <label>Pitch Green (cents)
+              <input id="tol-pitch-green" type="number" value="35" />
+            </label>
+            <label>Pitch Yellow (cents)
+              <input id="tol-pitch-yellow" type="number" value="75" />
+            </label>
+            <label>Rhythm Green (ms)
+              <input id="tol-rhythm-green" type="number" value="30" />
+            </label>
+            <label>Rhythm Yellow (ms)
+              <input id="tol-rhythm-yellow" type="number" value="80" />
+            </label>
+            <label>Melody Green (cents)
+              <input id="tol-melody-green" type="number" value="25" />
+            </label>
+            <label>Melody Yellow (cents)
+              <input id="tol-melody-yellow" type="number" value="60" />
+            </label>
+            <button id="save-tolerances">Save</button>
+          </fieldset>
+          <fieldset>
+            <legend>Theme & Accessibility</legend>
+            <label>Font size
+              <input id="font-size" type="range" min="14" max="24" value="16" />
+            </label>
+            <label class="switch">
+              <input id="colorblind" type="checkbox" />
+              <span>Color-blind mode</span>
+            </label>
+          </fieldset>
+        </div>
+        <div class="admin-grid">
+          <fieldset>
+            <legend>Analytics (local demo)</legend>
+            <div id="analytics" class="small"></div>
+          </fieldset>
+          <fieldset>
+            <legend>Player Profiles</legend>
+            <div id="player-profiles" class="small"></div>
+          </fieldset>
+        </div>
+      </section>
+    </main>
+
+    <footer class="app-footer small">
+      <span>All processing local. No raw audio stored.</span>
+    </footer>
+    <noscript>
+      <div class="small" style="color:#b00000">JavaScript is disabled. Enable it to use the app.</div>
+    </noscript>
+    <script>
+      (function(){
+        const el = document.getElementById('boot-status');
+        if(location.protocol === 'file:'){
+          el.textContent = 'Please run via a local server (not file://). See README for commands.';
+        }
+        // If module fails to load (CORS/MIME), show hint
+        setTimeout(function(){
+          if(!window.__ETG_LOADED){
+            el.textContent = 'App failed to load. If using VS/IDE preview or file://, start a local server and reload.';
+          }
+        }, 1200);
+      })();
+    </script>
+    <script type="module" src="app.js"></script>
+  </body>
+  </html>
