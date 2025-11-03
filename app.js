@@ -281,7 +281,8 @@ function showGameOver(){
   const card = document.createElement('div'); card.className = 'gameover-card';
   const title = document.createElement('div'); title.className='title'; title.textContent='Game Over';
   const btn = document.createElement('button'); btn.className='restart'; btn.textContent='Restart';
-  btn.addEventListener('click', ()=>{ hideGameOver(); if(pitchGame){ pitchGame.start(); } else { startPitchGame(); } loopPitch(); });
+  // Always regenerate columns based on current key and settings
+  btn.addEventListener('click', ()=>{ hideGameOver(); startPitchGame(); });
   card.appendChild(title); card.appendChild(btn); div.appendChild(card);
   pitchWrap.appendChild(div); pitchGO = div; div.style.display='flex';
 }
